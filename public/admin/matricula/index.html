@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Matrícula Camp Build</title>
+<link rel="icon" href="/icon.png">
+<style>
+/* Private enrollment dashboard. Data comes from /api/matricula (netlify/functions/matricula.mts); nothing personal lives in this file. */
+@font-face{font-family:Recoleta;src:url(fonts/Recoleta-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Recoleta;src:url(fonts/Recoleta-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Gilroy;src:url(fonts/Gilroy-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Gilroy;src:url(fonts/Gilroy-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Gilroy;src:url(fonts/Gilroy-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--bg:#fcf3ea;--card:#fff;--greige:#e2dbd5;--ink:#3a2a1e;--ink2:#6b5646;--ink3:#9a8676;--or:#fd7e28;--ye:#ffb92c;--ol:#c6b22e;--ce:#a6ccc5;--peach:#fccc8b;--or-d:#c2530c;--ol-d:#7a6c12;--ce-d:#3f7169;--ye-d:#9a6600;--bad:#d9481c}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Gilroy,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Recoleta,Georgia,serif;font-weight:400;color:var(--or-d);line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,30px)}
+h1 b,h2 b{font-weight:700}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+header img{height:56px;width:auto;display:block}
+.meta{color:var(--ink2);font-size:15px;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:28px}
+.kpi{background:var(--card);border-radius:18px;padding:16px 18px}
+.kpi .v{font:700 clamp(32px,4vw,44px)/1 Recoleta,Georgia,serif}
+.kpi .l{font-weight:600;margin-top:6px}
+.kpi .s{color:var(--ink2);font-size:14px}
+.kpi.warn .v{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:28px 0 14px}
+.seg{display:inline-flex;background:var(--greige);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{font:600 15px Gilroy,system-ui,sans-serif;border:0;background:none;color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px #3a2a1e22}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,td.c:focus-visible{outline:3px solid var(--ce-d);outline-offset:2px}
+.scroll{overflow-x:auto}
+table.grid{border-collapse:separate;border-spacing:6px;width:100%;min-width:860px;margin:-6px}
+.grid th{font-weight:600;text-align:left;vertical-align:bottom;padding:12px 14px;background:var(--greige);border-radius:14px;font-size:15px}
+.grid th .wk{font:700 18px Recoleta,Georgia,serif;display:block}
+.grid th .rg{white-space:nowrap}
+.grid th .tm{color:var(--ink2);font-weight:400;font-size:13px;display:block}
+.grid th.now{background:var(--or);color:#fff}.grid th.now .tm{color:#fff}
+.grid th.now .pill{background:#fff;color:var(--or-d)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+.grid .g{border-radius:14px;padding:14px;width:170px;vertical-align:middle}
+.grid .g .n{font:700 20px Recoleta,Georgia,serif;display:block}
+.grid .g .a{font-size:14px}
+td.c{background:var(--card);border-radius:14px;padding:12px 14px;vertical-align:top;cursor:pointer;border:2px solid transparent}
+td.c:hover{border-color:var(--peach)}
+td.c.now{border-color:var(--or)}
+td.c.zero{background:#ffffff99;color:var(--ink3);cursor:default}
+td.c.sel{border-color:var(--ink)}
+td.c.full .tot{color:var(--bad);font-weight:700}
+.sx{display:flex;gap:14px;align-items:baseline;font-size:15px}
+.sx span{white-space:nowrap}.sx b{font:700 26px Recoleta,Georgia,serif}
+.tot{font-size:13px;color:var(--ink2);margin-top:2px}
+.cap{height:5px;border-radius:3px;background:var(--bg);margin-top:8px;overflow:hidden}.cap i{display:block;height:100%;background:var(--c)}
+tr.sum td{background:none;font-weight:600;padding:6px 14px;cursor:default;border:0}
+tr.sum td.lbl{text-align:right;color:var(--ink2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.panel{background:var(--card);border-radius:20px;padding:22px}
+.ages{display:grid;gap:8px;margin-top:16px}
+.age{display:grid;grid-template-columns:72px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:15px}
+.track{display:flex;height:26px;background:var(--bg);border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%}
+.age .k{text-align:right;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin-top:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-1px}
+ul.alerts{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.alerts li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}
+.alerts li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--c,var(--ye))}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+input,select,textarea{font:16px Gilroy,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--greige);border-radius:12px;padding:10px 12px;min-height:44px}
+.tools input[type=search]{flex:1 1 220px}
+.btn{font:700 15px Gilroy,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--or);color:#fff}
+.btn.ghost{background:var(--greige);color:var(--ink)}
+.btn.danger{background:none;color:var(--bad);text-decoration:underline;padding-inline:8px}
+.btn:disabled{opacity:.6;cursor:wait}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--bg);margin:2px 4px 2px 0;white-space:nowrap}
+table.roster{width:100%;border-collapse:collapse;background:var(--card);border-radius:20px;overflow:hidden}
+.roster th{text-align:left;font-size:14px;color:var(--ink2);font-weight:600;padding:12px 14px;border-bottom:1.5px solid var(--greige)}
+.roster td{padding:12px 14px;border-bottom:1px solid var(--bg);vertical-align:top}
+.roster tr.off td{opacity:.5}
+.roster .nm{font-weight:700}.roster .sub{font-size:13px;color:var(--ink2)}
+.gdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.pay{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pay.sin{background:var(--greige);color:var(--ink2)}.pay.pendiente{background:#fde3cf;color:var(--or-d)}
+.pay.iniciado{background:#f6ecbf;color:var(--ye-d)}.pay.pagado{background:#d9e9e5;color:var(--ce-d)}
+.inf{color:var(--ink3);font-size:12px}
+.edit{background:none;border:0;color:var(--or-d);font:700 15px Gilroy,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.empty{padding:28px;text-align:center;color:var(--ink2)}
+.status{padding:14px 18px;border-radius:14px;background:var(--card);color:var(--ink2);margin-top:20px}
+.status.err{color:var(--bad);font-weight:600}
+#login{max-width:420px;margin:12vh auto;background:var(--card);border-radius:22px;padding:28px;display:grid;gap:14px}
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#3a2a1e66}
+dialog form{padding:24px;display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+label.fl{display:grid;gap:4px;font-weight:600;font-size:14px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:14px;margin-bottom:6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:8px 12px;min-height:44px;font-size:15px;cursor:pointer}
+.checks input{min-height:0;width:18px;height:18px;accent-color:var(--or)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+footer{color:var(--ink2);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){header img{height:42px}.roster{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--greige)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){td.c{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <div>
+      <h1>Matrícula <b>del camp</b></h1>
+      <div class="meta">Build Summer Camp · <span id="sync">Cargando…</span></div>
+    </div>
+    <img src="/brand/logos/lockup-community.png" alt="Build, Building community together">
+  </div>
+</header>
+
+<form id="login" hidden>
+  <h2>Acceso <b>del equipo</b></h2>
+  <label class="fl">Clave<input id="clave" type="password" autocomplete="current-password" required></label>
+  <button class="btn" type="submit">Entrar</button>
+  <p class="meta" id="loginMsg" style="margin:0"></p>
+</form>
+
+<main class="band" id="app" hidden>
+  <div class="wrap">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="bar">
+      <h2>Niños <b>por semana</b></h2>
+      <div class="seg" role="group" aria-label="Qué registros contar">
+        <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-f="activos" aria-pressed="false">Pago iniciado o pagado</button>
+        <button type="button" data-f="pagados" aria-pressed="false">Solo pagados</button>
+      </div>
+    </div>
+    <div class="scroll"><table class="grid" id="grid" aria-label="Niños por semana y grupo"></table></div>
+    <p class="meta">Cada celda muestra ocupados sobre el cupo del grupo. Tocá una para ver quiénes son. Un día suelto cuenta en su semana.</p>
+
+    <div class="cols" style="margin-top:28px">
+      <section class="panel"><h2>Por <b>edad</b></h2><div class="ages" id="ages"></div><div class="legend" id="legend"></div></section>
+      <section class="panel"><h2>Para <b>revisar</b></h2><ul class="alerts" id="alerts"></ul></section>
+    </div>
+
+    <div class="bar" style="margin-top:40px">
+      <h2>Lista <b>de niños</b></h2>
+      <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="reload">Actualizar</button><button class="btn" type="button" id="add">Agregar niño</button></span>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Buscar por niño o responsable" aria-label="Buscar">
+      <select id="fg" aria-label="Grupo"><option value="">Todos los grupos</option></select>
+      <select id="fw" aria-label="Semana"><option value="">Todas las semanas</option></select>
+      <label class="checks"><label><input type="checkbox" id="showOff">Ver ocultos</label></label>
+      <button class="btn ghost" type="button" id="clr" hidden>Quitar filtros</button>
+    </div>
+    <div id="rosterBox"></div>
+    <div class="status" id="status" hidden></div>
+  </div>
+</main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Las reservas llegan solas desde el form <b>camp-interes</b> y la ficha de ingreso. Los cambios que hagás acá se guardan aparte y no modifican el form. El form no pregunta el sexo: cuando dice “inferido”, salió del nombre. El pago real se confirma en ONVO. <button class="edit" type="button" id="logout">Salir</button></div></footer>
+
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <h2 id="dlgT">Editar <b>niño</b></h2>
+    <div class="f2">
+      <label class="fl">Nombre del niño<input id="e_nombre" required></label>
+      <label class="fl">Responsable<input id="e_resp"></label>
+    </div>
+    <div class="f2">
+      <label class="fl">Grupo<select id="e_grupo"></select></label>
+      <label class="fl">Edad (años)<input id="e_edad" type="number" min="0" max="14" inputmode="numeric"></label>
+      <label class="fl">Nacimiento<input id="e_nac" type="date"></label>
+    </div>
+    <fieldset><legend>Sexo</legend><div class="checks">
+      <label><input type="radio" name="sx" value="M">Niño ♂</label>
+      <label><input type="radio" name="sx" value="F">Niña ♀</label>
+      <label><input type="radio" name="sx" value="">Sin dato</label>
+    </div></fieldset>
+    <fieldset><legend>Semanas</legend><div class="checks" id="e_sem"></div></fieldset>
+    <div class="f2">
+      <label class="fl">Día suelto<input id="e_dia" type="date"></label>
+      <label class="fl">Pago<select id="e_pago">
+        <option value="sin">Sin dato</option><option value="pendiente">Pendiente</option>
+        <option value="iniciado">ONVO iniciado</option><option value="pagado">Pagado</option></select></label>
+    </div>
+    <div class="checks"><label><input type="checkbox" id="e_ficha">Llenó la ficha de ingreso</label></div>
+    <label class="fl">Nota<textarea id="e_nota" rows="2"></textarea></label>
+    <p class="meta" id="e_plan" style="margin:0"></p>
+    <div class="acts">
+      <button type="button" class="btn danger" id="del">Ocultar</button>
+      <span style="display:flex;gap:10px"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button type="submit" class="btn" id="save">Guardar</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const COLOR={celeste:"#a6ccc5",olive:"#c6b22e",yellow:"#ffb92c",orange:"#fd7e28"};
+const PAY={sin:"Sin dato",pendiente:"Pendiente",iniciado:"ONVO iniciado",pagado:"Pagado"};
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=new Date(),today=ymd(now);
+const fdate=s=>{if(!s)return"";const[y,m,d]=s.slice(0,10).split("-").map(Number);return `${d} ${MES[m-1]}`+(y!==now.getFullYear()?` ${y}`:"")};
+const KEY="matricula-clave";
+let clave="";try{clave=sessionStorage.getItem(KEY)||""}catch{}
+
+let WEEKS=[],GROUPS=[],kids=[],filter="todos",sel=null,editing=null,loading=false;
+const grp=k=>GROUPS.find(g=>g.id===k)||{id:"",nombre:"Sin grupo",c:"#e2dbd5",min:0,max:99,cupo:0,edad:""};
+const weekEnd=w=>{const d=new Date(w.fin+"T12:00:00");d.setDate(d.getDate()+2);return ymd(d)};
+const curWeek=()=>(WEEKS.find(w=>today>=w.inicio&&today<=weekEnd(w))||{}).n||0;
+function ageOf(k){
+  if(k.nac&&/^\d{4}-\d{2}-\d{2}$/.test(k.nac)){const[y,m,d]=k.nac.split("-").map(Number);let mo=(now.getFullYear()-y)*12+(now.getMonth()+1-m);if(now.getDate()<d)mo--;return{y:Math.floor(mo/12),m:mo%12,exact:true}}
+  return typeof k.edad==="number"?{y:k.edad,m:0,exact:false}:null}
+const ageTxt=a=>!a?"—":a.exact&&a.m?`${a.y} a ${a.m} m`:`${a.y} ${a.y===1?"año":"años"}`;
+const weeksOf=k=>{const s=new Set((k.semanas||[]).map(Number));if(k.dia){const w=WEEKS.find(w=>k.dia>=w.inicio&&k.dia<=w.fin);if(w)s.add(w.n)}return[...s].sort((a,b)=>a-b)};
+const active=()=>kids.filter(k=>!k.oculto);
+const passes=k=>filter==="todos"||(filter==="activos"?["iniciado","pagado"].includes(k.pago):k.pago==="pagado");
+
+async function api(method,body){
+  const res=await fetch("/api/matricula",{method,headers:{"x-matricula-clave":clave,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const data=await res.json().catch(()=>({}));
+  if(res.status===401){showLogin("Clave incorrecta.");throw new Error("401")}
+  if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
+  return data}
+function showLogin(msg){$("app").hidden=true;$("login").hidden=false;$("loginMsg").textContent=msg||"";$("sync").textContent="acceso del equipo";try{sessionStorage.removeItem(KEY)}catch{}$("clave").focus()}
+function showStatus(t,err){const s=$("status");s.textContent=t||"";s.hidden=!t;s.classList.toggle("err",!!err)}
+
+async function load(){
+  if(loading)return;loading=true;$("reload").disabled=true;
+  try{const d=await api("GET");
+    WEEKS=d.semanas;GROUPS=d.grupos.map(g=>({...g,c:COLOR[g.color]||"#e2dbd5"}));kids=d.ninos;
+    if($("fg").options.length===1){
+      $("fg").innerHTML+=GROUPS.map(g=>`<option value="${esc(g.id)}">${esc(g.nombre)}</option>`).join("");
+      $("fw").innerHTML+=WEEKS.map(w=>`<option value="${w.n}">Semana ${w.n} · ${esc(w.fechas)}</option>`).join("")+`<option value="0">Sin semana</option>`;
+      $("e_grupo").innerHTML=GROUPS.map(g=>`<option value="${esc(g.id)}">${esc(g.nombre)} (${esc(g.edad)})</option>`).join("")+`<option value="">Sin grupo</option>`;
+      $("e_sem").innerHTML=WEEKS.map(w=>`<label><input type="checkbox" value="${w.n}">S${w.n} · ${esc(w.fechas)}</label>`).join("")}
+    const t=new Date(d.actualizado);$("sync").textContent=`${d.envios} reservas en Netlify · actualizado ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+    $("login").hidden=true;$("app").hidden=false;showStatus("");render()}
+  catch(e){if(e.message!=="401")showStatus("No pude cargar los datos: "+e.message,true)}
+  finally{loading=false;$("reload").disabled=false}}
+
+function render(){
+  const ks=active().filter(passes),cw=curWeek();
+  const kw=ks.reduce((t,k)=>t+weeksOf(k).length,0);
+  const paid=active().filter(k=>k.pago==="pagado").length,ini=active().filter(k=>k.pago==="iniciado").length;
+  const nosem=ks.filter(k=>!weeksOf(k).length).length;
+  $("kpis").innerHTML=[
+    {v:ks.length,l:"Niños registrados",s:`${new Set(ks.map(k=>k.resp).filter(Boolean)).size} familias`},
+    {v:cw?ks.filter(k=>weeksOf(k).includes(cw)).length:"—",l:cw?`En la semana ${cw}`:"Semana actual",s:cw?WEEKS[cw-1].fechas:"Hoy no hay camp"},
+    {v:kw,l:"Cupos-semana",s:"Suma de semanas reservadas"},
+    {v:paid,l:"Pagados",s:`${ini} con pago ONVO iniciado`,w:paid===0&&ks.length>0},
+    {v:nosem,l:"Sin semana definida",s:"Hay que confirmar fechas",w:nosem>0}
+  ].map(x=>`<div class="kpi${x.w?" warn":""}"><div class="v">${esc(x.v)}</div><div class="l">${esc(x.l)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+  const cols=[...WEEKS.map(w=>w.n),0];
+  const cell=(g,w)=>{const list=ks.filter(k=>k.grupo===g&&(w?weeksOf(k).includes(w):!weeksOf(k).length));
+    return{M:list.filter(k=>k.sexo==="M").length,F:list.filter(k=>k.sexo==="F").length,U:list.filter(k=>!k.sexo).length,T:list.length,d:w?list.filter(k=>!(k.semanas||[]).includes(w)).length:0}};
+  let h=`<thead><tr><th style="background:none"></th>${WEEKS.map(w=>`<th class="${w.n===cw?"now":""}"><span class="wk">Semana ${w.n}${w.n===cw?'<span class="pill">Esta semana</span>':""}</span><span class="rg">${esc(w.fechas)}</span><span class="tm">${esc(w.tema)}</span></th>`).join("")}<th><span class="wk">Sin semana</span><span class="tm">Por definir</span></th></tr></thead><tbody>`;
+  const rows=[...GROUPS];if(ks.some(k=>!GROUPS.some(g=>g.id===k.grupo)))rows.push(grp(""));
+  for(const g of rows){
+    h+=`<tr><th class="g" scope="row" style="background:${g.c}"><span class="n">${esc(g.nombre)}</span><span class="a">${esc(g.edad)}${g.cupo?` · cupo ${g.cupo}`:""}</span></th>`;
+    for(const w of cols){const c=cell(g.id,w),isSel=sel&&sel.g===g.id&&sel.w===w,full=w&&g.cupo&&c.T>=g.cupo;
+      h+=c.T?`<td class="c${w===cw?" now":""}${isSel?" sel":""}${full?" full":""}" tabindex="0" role="button" data-g="${esc(g.id)}" data-w="${w}" aria-label="${esc(g.nombre)}, ${w?"semana "+w:"sin semana"}: ${c.M} niños, ${c.F} niñas">
+        <div class="sx"><span>♂ <b>${c.M}</b></span><span>♀ <b>${c.F}</b></span></div>
+        <div class="tot">${w&&g.cupo?`${c.T} de ${g.cupo}`:`${c.T} en total`}${c.U?` · ${c.U} sin dato`:""}${c.d?` · ${c.d} por día`:""}</div>
+        ${w&&g.cupo?`<div class="cap" style="--c:${g.c}"><i style="width:${Math.min(100,c.T/g.cupo*100)}%"></i></div>`:""}</td>`
+        :`<td class="c zero${w===cw?" now":""}"><div class="sx"><span>♂ <b>0</b></span><span>♀ <b>0</b></span></div>${w&&g.cupo?`<div class="tot">0 de ${g.cupo}</div>`:""}</td>`}
+    h+=`</tr>`}
+  h+=`<tr class="sum"><td class="lbl">Total</td>${cols.map(w=>{const t=rows.reduce((s,g)=>s+cell(g.id,w).T,0);return`<td>${t} ${t===1?"niño":"niños"}</td>`}).join("")}</tr></tbody>`;
+  $("grid").innerHTML=h;
+  const ages={};for(const k of ks){const a=ageOf(k);const y=a?a.y:"?";(ages[y]??={})[k.grupo]=(ages[y][k.grupo]||0)+1}
+  const keys=Object.keys(ages).sort((a,b)=>(a==="?")-(b==="?")||a-b);
+  const max=Math.max(1,...keys.map(y=>Object.values(ages[y]).reduce((a,b)=>a+b,0)));
+  $("ages").innerHTML=keys.length?keys.map(y=>{const tot=Object.values(ages[y]).reduce((a,b)=>a+b,0);
+    return`<div class="age"><span>${y==="?"?"Sin edad":y+(y==="1"?" año":" años")}</span><div class="track" role="img" aria-label="${tot} niños">${rows.filter(g=>ages[y][g.id]).map(g=>`<i style="width:${ages[y][g.id]/max*100}%;background:${g.c}" title="${esc(g.nombre)}: ${ages[y][g.id]}"></i>`).join("")}</div><span class="k">${tot}</span></div>`}).join(""):`<p class="empty">Sin datos todavía.</p>`;
+  $("legend").innerHTML=GROUPS.map(g=>`<span style="--c:${g.c}">${esc(g.nombre)}</span>`).join("");
+  const al=[];
+  for(const g of GROUPS)for(const w of WEEKS){const n=active().filter(k=>k.grupo===g.id&&weeksOf(k).includes(w.n)).length;
+    if(g.cupo&&n>=g.cupo)al.push({o:0,c:"var(--bad)",t:`<b>${esc(g.nombre)}</b> está ${n>g.cupo?"sobre":"en"} el cupo en la semana ${w.n}: ${n} de ${g.cupo}.`})}
+  for(const k of active()){const g=grp(k.grupo),a=ageOf(k),n=`<b>${esc(k.nombre)}</b>`;
+    if(!k.grupo)al.push({o:1,c:"var(--or)",t:`${n}: no tiene grupo.`});
+    if(!weeksOf(k).length)al.push({o:1,c:"var(--or)",t:`${n}: no tiene semana definida${k.plan?` (“${esc(k.plan)}”)`:""}.`});
+    if(a&&k.grupo&&(a.y<g.min||a.y>g.max))al.push({o:0,c:"var(--bad)",t:`${n} tiene ${ageTxt(a)}${a.exact?" según su fecha de nacimiento":""}, fuera del rango de ${esc(g.nombre)} (${esc(g.edad)}).`});
+    if(k.pago==="pendiente"&&k.recibido&&k.recibido.slice(0,10)<today)al.push({o:2,c:"var(--ye)",t:`${n}: pago pendiente desde el ${fdate(k.recibido)}.`})}
+  const inf=active().filter(k=>k.sexoInferido);
+  if(inf.length)al.push({o:3,c:"var(--ce)",t:`<b>${inf.length} ${inf.length===1?"niño":"niños"}</b> con sexo inferido del nombre: ${inf.map(k=>esc(String(k.nombre).split(" ")[0])).join(", ")}. Al elegirlo en “Editar” queda confirmado.`});
+  al.sort((a,b)=>a.o-b.o);
+  $("alerts").innerHTML=al.length?al.map(x=>`<li style="--c:${x.c}"><span>${x.t}</span></li>`).join(""):`<li style="--c:var(--ol)"><span>Todo en orden.</span></li>`;
+  renderRoster()}
+
+function renderRoster(){
+  const q=$("q").value.trim().toLowerCase(),fg=$("fg").value,fw=$("fw").value,off=$("showOff").checked;
+  $("clr").hidden=!(q||fg||fw);
+  const ks=kids.filter(k=>(off||!k.oculto)&&passes(k)&&(!q||(k.nombre+" "+(k.resp||"")).toLowerCase().includes(q))&&(!fg||k.grupo===fg)&&(!fw||(fw==="0"?!weeksOf(k).length:weeksOf(k).includes(+fw))))
+    .sort((a,b)=>GROUPS.findIndex(g=>g.id===a.grupo)-GROUPS.findIndex(g=>g.id===b.grupo)||String(a.nombre).localeCompare(b.nombre));
+  if(!ks.length){$("rosterBox").innerHTML=`<div class="empty">${kids.length?"Nadie coincide con estos filtros.":"Todavía no hay reservas."}</div>`;return}
+  $("rosterBox").innerHTML=`<table class="roster stack"><thead><tr><th>Niño</th><th>Grupo</th><th>Edad</th><th>Sexo</th><th>Semanas</th><th>Pago</th><th>Ficha</th><th></th></tr></thead><tbody>${ks.map(k=>{const g=grp(k.grupo),w=weeksOf(k);
+    return`<tr class="${k.oculto?"off":""}"><td><div class="nm">${esc(k.nombre)}${k.oculto?' <span class="inf">oculto</span>':""}</div><div class="sub">${esc(k.resp||"")}${k.recibido?" · "+fdate(k.recibido):""}${k.origen==="manual"?" · agregado a mano":""}</div></td>
+    <td><span class="gdot" style="--c:${g.c}"></span>${esc(g.nombre)}</td><td>${ageTxt(ageOf(k))}</td>
+    <td>${k.sexo==="M"?"♂ Niño":k.sexo==="F"?"♀ Niña":"—"}${k.sexoInferido?' <span class="inf">inferido</span>':""}</td>
+    <td>${w.length?w.map(n=>`<span class="chip">S${n}${k.dia&&!(k.semanas||[]).includes(n)?" · "+fdate(k.dia):""}</span>`).join(""):`<span class="sub">${esc(k.plan||"Por definir")}</span>`}${k.nota?`<div class="sub">${esc(k.nota)}</div>`:""}</td>
+    <td><span class="pay ${esc(k.pago)}">${esc(PAY[k.pago]||"Sin dato")}</span></td><td>${k.ficha?"Sí":"No"}</td>
+    <td><button class="edit" type="button" data-id="${esc(k.id)}">Editar</button></td></tr>`}).join("")}</tbody></table>`}
+
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+["q","fg","fw","showOff"].forEach(id=>$(id).addEventListener("input",()=>{sel=null;render()}));
+$("clr").addEventListener("click",()=>{$("q").value="";$("fg").value="";$("fw").value="";sel=null;render()});
+function pick(td){const g=td.dataset.g,w=+td.dataset.w;if(sel&&sel.g===g&&sel.w===w){sel=null;$("fg").value="";$("fw").value=""}else{sel={g,w};$("fg").value=g;$("fw").value=String(w)}render();if(sel)$("rosterBox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+$("grid").addEventListener("click",e=>{const td=e.target.closest("td.c[data-g]");if(td)pick(td)});
+$("grid").addEventListener("keydown",e=>{const td=e.target.closest("td.c[data-g]");if(td&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(td)}});
+$("reload").addEventListener("click",load);
+$("logout").addEventListener("click",()=>{clave="";showLogin("")});
+$("login").addEventListener("submit",e=>{e.preventDefault();clave=$("clave").value;try{sessionStorage.setItem(KEY,clave)}catch{}load()});
+
+const dlg=$("dlg");let armed=false;
+function openEdit(k){editing=k||null;armed=false;$("del").hidden=!k;$("del").textContent=k&&k.oculto?"Mostrar de nuevo":"Ocultar";
+  $("dlgT").innerHTML=k?"Editar <b>niño</b>":"Agregar <b>niño</b>";
+  $("e_nombre").value=k?.nombre||"";$("e_resp").value=k?.resp||"";$("e_grupo").value=k?k.grupo:(GROUPS[0]?.id||"");
+  $("e_edad").value=k?.edad??"";$("e_nac").value=k?.nac||"";$("e_dia").value=k?.dia||"";$("e_pago").value=k?.pago||"sin";
+  $("e_ficha").checked=!!k?.ficha;$("e_nota").value=k?.nota||"";$("e_plan").textContent=k?.plan?`Plan en el form: ${k.plan}`:"";
+  document.querySelectorAll("input[name=sx]").forEach(r=>r.checked=!!k&&!k.sexoInferido&&r.value===(k.sexo||""));
+  const ws=k?.semanas||[];$("e_sem").querySelectorAll("input").forEach(c=>c.checked=ws.includes(+c.value));
+  dlg.showModal();$("e_nombre").focus()}
+$("add").addEventListener("click",()=>openEdit(null));
+$("rosterBox").addEventListener("click",e=>{const b=e.target.closest(".edit");if(b)openEdit(kids.find(k=>k.id===b.dataset.id))});
+$("cancel").addEventListener("click",()=>dlg.close());
+$("frm").addEventListener("submit",async e=>{e.preventDefault();
+  const sx=document.querySelector("input[name=sx]:checked");
+  const c={nombre:$("e_nombre").value.trim(),resp:$("e_resp").value.trim(),grupo:$("e_grupo").value,
+    edad:$("e_edad").value===""?null:Number($("e_edad").value),nac:$("e_nac").value,
+    semanas:[...$("e_sem").querySelectorAll("input:checked")].map(i=>+i.value),dia:$("e_dia").value,
+    pago:$("e_pago").value,ficha:$("e_ficha").checked,nota:$("e_nota").value.trim()};
+  if(sx)c.sexo=sx.value;
+  if(!c.nombre)return;
+  $("save").disabled=true;
+  try{await api("POST",editing?{accion:"ajustar",id:editing.id,cambios:c}:{accion:"agregar",nino:c});dlg.close();await load()}
+  catch(err){if(err.message!=="401")showStatus("No se pudo guardar: "+err.message,true)}
+  finally{$("save").disabled=false}});
+$("del").addEventListener("click",async()=>{if(!editing)return;
+  if(!editing.oculto&&!armed){armed=true;$("del").textContent="Tocá de nuevo para ocultar";return}
+  try{await api("POST",{accion:"ocultar",id:editing.id,oculto:!editing.oculto});dlg.close();await load()}
+  catch(err){if(err.message!=="401")showStatus("No se pudo cambiar: "+err.message,true)}});
+
+new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{if(clave&&!document.hidden&&!dlg.open)load()},60000);
+document.addEventListener("visibilitychange",()=>{if(clave&&!document.hidden&&!dlg.open)load()});
+if(clave)load();else showLogin("");
+}
+</script>
+</body>
+</html>
