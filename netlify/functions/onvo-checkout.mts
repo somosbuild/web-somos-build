@@ -28,10 +28,25 @@ export function telefonoE164(raw: string): string | null {
   return null;
 }
 
+/** ONVO test keys contain "test" (e.g. onvo_test_secret_key_…); live keys don't. */
+export const esLlaveDePrueba = (key: string) => /test/i.test(key);
+/** The live site: Netlify's production context, or the public domain. Deploy previews may use the test key. */
+export function esProduccion(req: Request): boolean {
+  if (process.env.CONTEXT === 'production') return true;
+  const host = new URL(req.url).hostname;
+  return host === 'somosbuild.com' || host === 'www.somosbuild.com';
+}
+
 export default async (req: Request) => {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   const key = process.env.ONVO_SECRET_KEY;
   if (!key) { console.error('Falta ONVO_SECRET_KEY'); return json(500, { error: 'Pago no configurado' }); }
+  // Guard: a test key on the live site sends families to a test checkout that rejects real cards.
+  // Better to fail here: the registration is already saved and the form tells them to write by WhatsApp.
+  if (esProduccion(req) && esLlaveDePrueba(key)) {
+    console.error('ONVO_SECRET_KEY de prueba en producción: cargá la llave live en el contexto Production y volvé a publicar.');
+    return json(502, { error: 'Pago no configurado' });
+  }
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json(400, { error: 'Datos inválidos' }); }
