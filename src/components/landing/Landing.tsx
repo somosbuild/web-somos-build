@@ -6,7 +6,9 @@ import { asset } from '@/lib/asset';
 import { AVISO_COOKIES, MEDICION_ACTIVA, track } from '@/lib/analytics';
 import { CONTACT } from '@/lib/data';
 import { ABOUT, ETAPAS, HERO, LANDING_FAQ, LANDING_PILLARS, OPENING } from '@/lib/landing';
+import Link from 'next/link';
 import s from './landing.module.css';
+import { UltimaEntrada } from '@/components/blog/Tarjeta';
 import { BarraAnuncio, CampDestacado, CampSlideIn } from '@/components/camp/CampPromo';
 
 type Form = { nombre: string; correo: string; etapa: string; comentario: string };
@@ -36,6 +38,7 @@ export function Landing() {
         <Logo width={150} widthMobile={120} />
         <div className={s.headerRight}>
           <span className={s.headerNote}>Abrimos en {OPENING}</span>
+          <Link href="/blog/" className={s.headerLink}>Blog</Link>
           <Button size="sm" onClick={() => scrollTo('registro')}>Quiero enterarme</Button>
         </div>
       </div>
@@ -57,13 +60,15 @@ export function Landing() {
               <Button size="lg" variant="ghost" onClick={() => scrollTo('faq')}>Preguntas frecuentes</Button>
             </div>
           </div>
-          <div className={s.deco} style={{ top: -26, right: '9%' }}><Shape name="02" size={96} sizeMobile={64} color="var(--build-celeste)" style={{ transform: 'rotate(-12deg)' }} /></div>
+          <div className={s.deco} style={{ top: -26, right: '46%' }}><Shape name="02" size={96} sizeMobile={64} color="var(--build-celeste)" style={{ transform: 'rotate(-12deg)' }} /></div>
           <div className={s.deco} style={{ top: '18%', right: -22 }}><Shape name="01" size={80} sizeMobile={56} color="var(--build-olive)" /></div>
           <div className={s.deco} style={{ bottom: -30, right: '14%' }}><Shape name="43" size={110} sizeMobile={72} color="var(--build-orange)" style={{ transform: 'rotate(8deg)' }} /></div>
         </div>
       </section>
 
       <CampDestacado />
+
+      <div className={s.desdeCamp}><UltimaEntrada /></div>
 
       <section className={s.about}>
         <h2 className={s.h2}>¿Qué es <strong>Build?</strong></h2>

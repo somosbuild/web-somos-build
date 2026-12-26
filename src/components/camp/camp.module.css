@@ -305,6 +305,7 @@
 .semHead { background: var(--bg); padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 6px; }
 .semN { font: 800 12px/1 var(--font-sans); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--build-ink); }
 .semFechas { font: 700 clamp(24px, 2.6vw, 30px)/1.05 var(--font-display); color: var(--build-ink); }
+.mesLink { align-self: flex-start; font: 700 15px/1.3 var(--font-sans); color: var(--build-orange-deep); }
 .semTema { margin: 0; padding: 16px 20px 20px; font: 700 18px/1.25 var(--font-display); color: var(--build-ink); }
 .pausa { border: 2px dashed var(--build-greige); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .pausaFechas { font: 700 22px/1.1 var(--font-display); color: var(--build-ink); }

@@ -1,0 +1,66 @@
+{
+  "_nota": "Entradas del blog, la más nueva primero. Cada bloque es un párrafo (p), un subtítulo (h2) o fotos (1 o 2). Las fotos van en public/fotos. No se nombra a los niños.",
+  "entradas": [
+    {
+      "slug": "primera-semana-un-exito-navideno",
+      "titulo_a": "Nuestra primera semana:",
+      "titulo_b": "un éxito navideño",
+      "fecha": "2026-12-25",
+      "resumen": "Arrancamos con 5 niños y fue un éxito: un montón de manualidades navideñas, exploración y chicos súper contentos.",
+      "portada": {
+        "src": "/fotos/arbolitos.webp",
+        "alt": "Conos de cartulina pintados de verde como arbolitos de Navidad",
+        "ancho": 1200,
+        "alto": 1600
+      },
+      "bloques": [
+        { "p": "Nuestra primera semana fue todo un éxito. Arrancamos con 5 niños y los vimos animarse, curiosear y probar cosas nuevas desde el primer día." },
+        { "h2": "Navidad con las manos" },
+        { "p": "Hicimos un montón de manualidades diferentes y actividades de estimulación pensadas en el espíritu navideño. Los chicos se sintieron súper contentos." },
+        {
+          "fotos": [
+            {
+              "src": "/fotos/manualidad-navidad.webp",
+              "alt": "Un niño sonríe mientras pone escarcha sobre un adorno de papel rojo",
+              "ancho": 1200,
+              "alto": 1600,
+              "pie": "Escarcha y papel rojo para un adorno navideño."
+            }
+          ]
+        },
+        { "h2": "Salir a explorar" },
+        { "p": "La exploración también se vivió afuera: trepar, buscar bolas de colores y descubrir el espacio cada uno a su manera." },
+        {
+          "fotos": [
+            {
+              "src": "/fotos/trepando.webp",
+              "alt": "Un niño trepa una estructura de colores mientras otro recoge bolas en el césped",
+              "ancho": 1200,
+              "alto": 1600
+            },
+            {
+              "src": "/fotos/en-el-cesped.webp",
+              "alt": "Dos niños sentados en el césped junto a dos personas del equipo de Build",
+              "ancho": 1200,
+              "alto": 1290
+            }
+          ]
+        },
+        { "h2": "Gracias" },
+        { "p": "A las familias que confiaron en nosotros desde el arranque: gracias. Momentos como estos nos confirman por qué estamos construyendo Build." },
+        {
+          "fotos": [
+            {
+              "src": "/fotos/equipo.webp",
+              "alt": "Tres integrantes del equipo de Build con camiseta blanca en City Place",
+              "ancho": 1200,
+              "alto": 1076,
+              "pie": "El equipo de Build en City Place."
+            }
+          ]
+        }
+      ],
+      "cierre": { "texto": "En enero seguimos, del 4 al 29.", "boton": "Ver las semanas del camp", "href": "/camp/#fechas" }
+    }
+  ]
+}

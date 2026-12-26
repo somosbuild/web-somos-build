@@ -6,7 +6,7 @@ import Link from 'next/link';
 import s from './camp.module.css';
 import { ButtonLink, Icon, Logo, Shape } from '@/components/ds';
 import { asset } from '@/lib/asset';
-import { CAMP, EDADES, FOTO, HORARIO, LUGAR, RANGO, tituloPartes } from '@/lib/camp';
+import { CAMP, EDADES, FOTO, HORARIO, LUGAR, RANGO, SEMANAS_ABIERTAS, tituloPartes } from '@/lib/camp';
 import { FotoPlaceholder, GrupoChip, useInscripciones } from './parts';
 import PAGINA from '@/content/camp-pagina.json';
 
@@ -33,7 +33,7 @@ export function BarraAnuncio({ variant = 'landing', onCta }: { variant?: 'landin
     return <div role="region" aria-label="Anuncio" className={s.bar}>
       <div className={s.barInner}>
         <span className={s.barTagOpen}>{ab.etiqueta}</span>
-        <span className={s.barText}>Primera semana: {CAMP.semanas[0].fechas}<span className={s.barSep}> · </span><span className={s.barCupos}>{ab.cupos}</span></span>
+        <span className={s.barText}>Próxima semana: {SEMANAS_ABIERTAS[0].fechas}<span className={s.barSep}> · </span><span className={s.barCupos}>{ab.cupos}</span></span>
         {!enCamp ? <Link href={CAMP_HREF + '#registro'} className={s.barLink}>{cta}</Link>
           : insc.mode === 'form' ? <button type="button" className={s.barLink} onClick={onCta}>{cta}</button>
           : <a href={insc.href} target="_blank" rel="noopener noreferrer" className={s.barLink}>{cta}</a>}
@@ -61,7 +61,7 @@ export function CampDestacado() {
   return <section className={s.featuredWrap} aria-labelledby="camp-destacado">
     <article className={s.featured}>
       <div className={s.featuredPhoto}>
-        <FotoPlaceholder frame="yellow" ratio="5 / 4" shapeSize={64} src={FOTO} desc="Niños construyendo una ciudad de cartón en la plazoleta de City Place">
+        <FotoPlaceholder frame="yellow" ratio="5 / 4" shapeSize={64} src={FOTO} desc="Dos niños sentados en el césped con el equipo de Build">
           <Logo width={150} />
         </FotoPlaceholder>
       </div>

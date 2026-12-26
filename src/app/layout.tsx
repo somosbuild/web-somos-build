@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Build — Family hub',
     description: 'La familia no ocurre por casualidad, se construye. Abrimos en diciembre 2026 en City Place, Santa Ana.',
-    images: ['/fotos/hero-familia.webp'],
+    images: ['/fotos/manualidad-navidad.webp'],
     locale: 'es_CR',
     type: 'website',
   },

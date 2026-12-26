@@ -12,7 +12,7 @@ const CAMP = raw as unknown as {
   camp: { nombre: string };
   lugar: { nombre: string; zona: string };
   horario: { dias: string; inicio: string; fin: string };
-  semanas: { inicio: string; fin: string }[];
+  semanas: { inicio: string; fin: string; cerrada?: boolean }[];
   contacto: { whatsapp: string; whatsapp_link: string };
 };
 
@@ -56,7 +56,7 @@ export function leerRegistro(d: Data): Registro {
 
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const fechaLarga = (iso: string) => { const [, m, d] = iso.split('-').map(Number); return `${d} de ${MES[m - 1]}`; };
-const S = CAMP.semanas;
+const S = CAMP.semanas.filter(w => !w.cerrada);
 const FECHAS = `Del ${fechaLarga(S[0].inicio)} al ${fechaLarga(S[S.length - 1].fin)}`;
 const HORARIO = `${CAMP.horario.dias}, ${CAMP.horario.inicio} a ${CAMP.horario.fin}`;
 const LUGAR = `${CAMP.lugar.nombre}, ${CAMP.lugar.zona}`;

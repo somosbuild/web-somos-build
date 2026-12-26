@@ -4,25 +4,18 @@
 // Relative import on purpose: the Netlify function bundler doesn't know the "@/" alias.
 import raw from '../content/camp-data.json';
 
-type Semana = { n: number; inicio: string; fin: string; tema: string; fechas_corto: string };
+type Semana = { n: number; inicio: string; fin: string; tema: string; fechas_corto: string; cerrada?: boolean };
 const data = raw as unknown as {
   semanas: Semana[];
   precios: { semana: number; por_cantidad_semanas: Record<string, number>; dia_suelto: { precio: number }; paquetes: { id: string; semanas: number[]; precio?: number; descuento?: number }[] };
 };
 const precios = data.precios;
-export const SEMANAS = data.semanas;
-const TOTAL_SEMANAS = SEMANAS.length;
+/** Weeks that can still be booked: a week with "cerrada": true in camp-data.json is not sold anymore. */
+export const SEMANAS = data.semanas.filter(w => !w.cerrada);
+const TOTAL_SEMANAS = data.semanas.length;
 
-const paquete = (id: string) => {
-  const k = precios.paquetes.find(p => p.id === id);
-  if (!k) throw new Error(`Paquete "${id}" no existe en camp-data.json`);
-  const n = k.semanas.length;
-  return { n, precio: k.precio ?? Math.round(precios.semana * n * (1 - (k.descuento ?? 0))) };
-};
-const temporada = paquete('temporada');
 export const PRECIO_SEMANA = precios.semana;
 export const PRECIO_DIA = precios.dia_suelto.precio;
-export const PRECIO_TEMPORADA = temporada.precio;
 
 /**
  * Price per child for N weeks, whichever weeks: table precios.por_cantidad_semanas in camp-data.json
@@ -33,6 +26,11 @@ export function precioSemanas(n: number): number {
   if (p == null) throw new Error(`Falta el precio de ${n} semanas en camp-data.json`);
   return p;
 }
+
+/** The "everything on sale" option: its price and name ("Temporada completa", or e.g. "Todo enero"). */
+export const PRECIO_TODAS = precioSemanas(SEMANAS.length);
+export const NOMBRE_TODAS = SEMANAS.length === TOTAL_SEMANAS ? 'Temporada completa'
+  : 'Todo ' + (precios.paquetes.find(p => p.semanas.join() === SEMANAS.map(w => w.n).join())?.id ?? 'lo disponible');
 
 /**
  * What the family picked: some weeks (all of them = full season) or one single day.
@@ -64,11 +62,12 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const lista = (xs: (string | number)[]) => xs.length < 2 ? String(xs[0] ?? '') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
 
-/** "Temporada completa (6 semanas)", "Semanas 1, 2 y 3", "Semana 4", "Día suelto: martes 8 de diciembre". */
+/** "Todo enero (4 semanas)", "Semanas 4-8 ene y 11-15 ene", "Día suelto: martes 5 de enero". Weeks are named by date. */
 export function describirSeleccion(s: Seleccion): string {
   if (s.tipo === 'dia') { const d = new Date(s.fecha + 'T12:00:00Z'); return `Día suelto: ${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; }
-  if (s.semanas.length === TOTAL_SEMANAS) return `Temporada completa (${TOTAL_SEMANAS} semanas)`;
-  return (s.semanas.length === 1 ? 'Semana ' : 'Semanas ') + lista(s.semanas);
+  if (s.semanas.join() === SEMANAS.map(w => w.n).join()) return `${NOMBRE_TODAS} (${s.semanas.length} semanas)`;
+  const fechas = s.semanas.map(n => data.semanas.find(w => w.n === n)!.fechas_corto);
+  return (fechas.length === 1 ? 'Semana ' : 'Semanas ') + lista(fechas);
 }
 
 /** Online payment covers up to this many children; with more, Build follows up by WhatsApp. */

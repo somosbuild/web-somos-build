@@ -24,7 +24,7 @@
         "Por eso creamos espacios donde los niños pueden explorar libremente, desarrollar nuevas habilidades y conectar con otros, mientras las familias forman parte de cada descubrimiento."
       ]
     },
-    "descripcion_corta": "Seis semanas, seis temas y una historia que continúa de lunes a viernes. Cada día mezcla estimulación, aprendizaje y STEM, y cada semana es una oportunidad de enseñar lo que aprendimos y construimos.",
+    "descripcion_corta": "Cuatro semanas en enero, cuatro temas y una historia que continúa de lunes a viernes. Cada día mezcla estimulación, aprendizaje y STEM, y cada semana es una oportunidad de enseñar lo que aprendimos y construimos.",
     "edades": { "min": 2, "max": 10 },
     "nota_familia": "En la mañana los niños están con nuestro equipo. Los viernes en la tarde la familia viene a ver lo que construyeron.",
     "palabras_prohibidas": ["guardería", "cuido", "dejalos con nosotros"]
@@ -167,6 +167,7 @@
       "n": 1,
       "fechas": "7 al 11 de diciembre",
       "fechas_corto": "7-11 dic",
+      "cerrada": true,
       "inicio": "2026-12-07",
       "fin": "2026-12-11",
       "tema": "Pequeños constructores",
@@ -200,6 +201,7 @@
       "n": 2,
       "fechas": "14 al 18 de diciembre",
       "fechas_corto": "14-18 dic",
+      "cerrada": true,
       "inicio": "2026-12-14",
       "fin": "2026-12-18",
       "tema": "Taller navideño",

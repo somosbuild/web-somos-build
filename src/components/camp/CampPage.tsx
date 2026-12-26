@@ -7,9 +7,9 @@ import { Button, ButtonLink, Input, Logo, PillarTag, Select, Shape } from '@/com
 import { asset } from '@/lib/asset';
 import { track } from '@/lib/analytics';
 import {
-  PRECIO_DIA, PRECIO_TEMPORADA, SEMANAS, describirSeleccion, diaDeCamp, precioPorNino, precioSemanas, seleccionId, totalPago, type Seleccion,
+  NOMBRE_TODAS, PRECIO_DIA, PRECIO_TODAS, SEMANAS, describirSeleccion, diaDeCamp, precioPorNino, precioSemanas, seleccionId, totalPago, type Seleccion,
 } from '@/lib/camp-pago';
-import { CAMP, FOTO, WA_LINK, crc, grupoPorEdad, tituloPartes } from '@/lib/camp';
+import { CAMP, FOTO, SEMANAS_ABIERTAS, WA_LINK, crc, grupoPorEdad, tituloPartes } from '@/lib/camp';
 import PAGINA from '@/content/camp-pagina.json';
 import { BarraAnuncio } from './CampPromo';
 import { ContactoFooter, Cronograma, FotoPlaceholder, GrupoCard, GrupoChip, PrecioBloque, SelloPronto, useInscripciones } from './parts';
@@ -17,7 +17,7 @@ import { ContactoFooter, Cronograma, FotoPlaceholder, GrupoCard, GrupoChip, Prec
 type Vars = CSSProperties & Record<`--${string}`, string>;
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
-const NAV: [string, string][] = [['#fechas', 'Fechas'], ['#precios', 'Precios'], ['#grupos', 'Grupos'], ['#seguridad', 'Seguridad'], ['#preguntas', 'Preguntas']];
+const NAV: [string, string][] = [['#fechas', 'Fechas'], ['#precios', 'Precios'], ['#grupos', 'Grupos'], ['#seguridad', 'Seguridad'], ['#preguntas', 'Preguntas'], ['/blog/', 'Blog']];
 
 // FAQ next to the map: only the questions listed in camp-pagina.json (faq_portada), in that order.
 // The single-day price comes from the price list; `llevar` answers with the what-to-bring list.
@@ -26,7 +26,7 @@ const FAQ = PAGINA.faq_portada
   .filter((x): x is (typeof CAMP.faq)[number] => !!x)
   .map(x => {
     let r = x.r ?? '', list: string[] | null = null;
-    if (x.temas) { r = 'Cada semana tiene su propio tema. Podés venir a una o a todas.'; list = CAMP.semanas.map(w => `${w.tema} · ${w.fechas_corto}`); }
+    if (x.temas) { r = 'Cada semana tiene su propio tema. Podés venir a una o a todas.'; list = SEMANAS_ABIERTAS.map(w => `${w.tema} · ${w.fechas_corto}`); }
     if (x.llevar) { r = ''; list = CAMP.que_llevar; }
     if (x.pendiente_precio) r = `Sí, a ${crc(CAMP.precios.dia_suelto.precio)}. ${CAMP.precios.dia_suelto.condicion}.`;
     return { p: x.p, r, list };
@@ -56,7 +56,8 @@ const rangoSemana = (a: string, b: string) => { const x = dia(a), y = dia(b); re
 /** Photo of Sol Sánchez (who leads the camp), as WebP in two sizes. */
 const FOTO_SOL = { full: '/fotos/sol-sanchez.webp', small: '/fotos/sol-sanchez-480.webp' };
 const SEMANA_COLOR = ['var(--build-celeste)', 'var(--build-olive)', 'var(--build-yellow)'];
-const MESES = CAMP.semanas.reduce<{ mes: string; semanas: typeof CAMP.semanas }[]>((acc, w) => {
+// Only the weeks still on sale are listed; they are named by their dates, never by number.
+const MESES = SEMANAS_ABIERTAS.reduce<{ mes: string; semanas: typeof CAMP.semanas }[]>((acc, w) => {
   const mes = MES_LARGO[dia(w.inicio).getUTCMonth()];
   const last = acc[acc.length - 1];
   if (last?.mes === mes) last.semanas.push(w); else acc.push({ mes, semanas: [w] });
@@ -94,7 +95,7 @@ export function CampPage() {
     <header className={s.header}>
       <div className={s.headerRow}>
         <Link href="/" aria-label="Build, inicio" className={s.headerLogo}><Logo width={118} /></Link>
-        <nav aria-label="Secciones" className={s.nav}>{NAV.map(([href, label]) => <a key={href} href={href} className={s.navLink}>{label}</a>)}</nav>
+        <nav aria-label="Secciones" className={s.nav}>{NAV.map(([href, label]) => <a key={href} href={href.startsWith('/') ? asset(href) : href} className={s.navLink}>{label}</a>)}</nav>
         <div className={s.headerCta}><Cta size="sm" /></div>
       </div>
     </header>
@@ -120,7 +121,7 @@ export function CampPage() {
           </div>
         </div>
         <div className={s.heroPhoto}>
-          <FotoPlaceholder frame="yellow" ratio="1 / 1" src={FOTO} desc="Niños construyendo una ciudad de cartón en la plazoleta de City Place">
+          <FotoPlaceholder frame="yellow" ratio="1 / 1" src={FOTO} desc="Dos niños sentados en el césped con el equipo de Build">
             <Logo width={150} pillar="skills" />
           </FotoPlaceholder>
           {!insc.abiertas && <SelloPronto />}
@@ -146,7 +147,6 @@ export function CampPage() {
               <div className={s.semGrid}>
                 {m.semanas.map(w => <article key={w.n} className={s.sem}>
                   <div className={s.semHead} style={{ '--bg': SEMANA_COLOR[(w.n - 1) % 3] } as Vars}>
-                    <span className={s.semN}>Semana {w.n}</span>
                     <strong className={s.semFechas}>{rangoSemana(w.inicio, w.fin)}</strong>
                   </div>
                   <p className={s.semTema}>{w.tema}</p>
@@ -159,6 +159,7 @@ export function CampPage() {
               </div>
             </div>;
           })}
+          <Link href="/blog/" className={s.mesLink}>Nuestra primera semana fue un éxito. Mirá cómo nos fue →</Link>
         </div>
       </section>
 
@@ -333,6 +334,7 @@ const RESERVA_HORAS = 24;
 let ultimoIncompleto = '';
 const TODAS = SEMANAS.map(w => w.n);
 const FECHA_MIN = SEMANAS[0].inicio, FECHA_MAX = SEMANAS[SEMANAS.length - 1].fin;
+const RANGO_DIAS = `entre el ${corto(dia(FECHA_MIN))} y el ${corto(dia(FECHA_MAX))}`;
 
 function InteresForm({ abiertas }: { abiertas: boolean }) {
   const formId = 'camp-interes-form';
@@ -485,7 +487,7 @@ function InteresForm({ abiertas }: { abiertas: boolean }) {
         <div className={s.opciones}>
           <label className={cx(s.opcion, s.opcionTop, temporada && s.opcionOn)}>
             <input type="checkbox" checked={temporada} onChange={toggleTemporada} />
-            <span><strong>Temporada completa</strong> · {TODAS.length} semanas · {crc(PRECIO_TEMPORADA)}</span>
+            <span><strong>{NOMBRE_TODAS}</strong> · {TODAS.length} semanas · {crc(PRECIO_TODAS)}</span>
           </label>
           {SEMANAS.map(w => <label key={w.n} className={cx(s.opcion, !diaSuelto && semanas.includes(w.n) && s.opcionOn)}>
             <input type="checkbox" checked={!diaSuelto && semanas.includes(w.n)} onChange={() => toggleSemana(w.n)} />
@@ -499,7 +501,7 @@ function InteresForm({ abiertas }: { abiertas: boolean }) {
         {!diaSuelto && semanas.length > 0 && !temporada && <p className={s.opcionNota}>{semanas.length} {semanas.length === 1 ? 'semana' : 'semanas'}: {crc(precioSemanas(semanas.length))} por niño. Mientras más semanas, menos pagás por semana.</p>}
         {diaSuelto && <div className={s.diaPick}>
           <Input label="¿Qué día?" name="dia" type="date" required min={FECHA_MIN} max={FECHA_MAX} value={fecha} onChange={e => setFecha(e.target.value)} />
-          {fecha && !fechaOk && <p className={s.formError} role="alert">Elegí un día de lunes a viernes dentro de las semanas del camp (no hay camp del 21 dic al 1 ene).</p>}
+          {fecha && !fechaOk && <p className={s.formError} role="alert">Elegí un día de lunes a viernes {RANGO_DIAS}.</p>}
         </div>}
       </fieldset>
 

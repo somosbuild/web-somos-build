@@ -4,8 +4,8 @@
 export const OPENING = 'diciembre 2026';
 
 export const HERO = {
-  photo: '/fotos/hero-familia.webp',
-  photoAlt: 'Familia jugando junta con luz natural',
+  photo: '/fotos/manualidad-navidad.webp',
+  photoAlt: 'Un niño sonríe mientras hace una manualidad navideña con alguien del equipo de Build',
   badge: 'Muy pronto · City Place, Santa Ana',
   title: 'Aquí crecen los niños,\n**y los papás también**',
   text: 'Más que un playground, un **family hub** con clases, juego y comunidad para cada etapa de la crianza: desde que vas a ser mamá o papá hasta que tus hijos van a la escuela.\nLa familia no ocurre por casualidad, **se construye**.',

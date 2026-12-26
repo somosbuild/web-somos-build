@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CampPage } from '@/components/camp/CampPage';
-import { CAMP, EDADES, RANGO } from '@/lib/camp';
+import { CAMP, EDADES, RANGO, SEMANAS_ABIERTAS } from '@/lib/camp';
 
 const title = `${CAMP.camp.nombre} · Camp de vacaciones en City Place, Santa Ana`;
 const description = `${CAMP.camp.tagline} ${RANGO}, ${EDADES.toLowerCase()}, en City Place, Santa Ana. ${CAMP.camp.descripcion_corta}`;
@@ -18,7 +18,7 @@ const jsonLd = {
   '@type': 'Event',
   name: CAMP.camp.nombre,
   description: CAMP.camp.descripcion_corta,
-  startDate: CAMP.semanas[0].inicio,
+  startDate: SEMANAS_ABIERTAS[0].inicio,
   endDate: CAMP.semanas[CAMP.semanas.length - 1].fin,
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   eventStatus: 'https://schema.org/EventScheduled',

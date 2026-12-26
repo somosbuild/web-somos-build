@@ -12,7 +12,7 @@ export interface Grupo {
   titular_web: string; texto_web: string;
 }
 export interface Semana {
-  n: number; fechas: string; fechas_corto: string; inicio: string; fin: string; tema: string; lema: string; objetivo: string;
+  n: number; cerrada?: boolean; fechas: string; fechas_corto: string; inicio: string; fin: string; tema: string; lema: string; objetivo: string;
   objetivos: Record<string, string>; modo: 'navidad' | 'normal'; pilar: string; se_lleva: Record<string, string>;
   aliado: { nombre?: string | null; pendiente?: boolean; placeholder?: string; logo?: Pend }; viernes_en_familia: string;
 }
@@ -77,36 +77,31 @@ export const crc = (n: number) => '₡' + String(Math.round(n)).replace(/\B(?=(\
 
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaCorta = (iso: string) => { const [, m, dd] = iso.split('-').map(Number); return dd + ' ' + MES[m - 1]; };
-const S = CAMP.semanas;
-/** "7 dic al 29 ene", from the first and last week. */
+/** Weeks still on sale (the ones without "cerrada"). */
+export const SEMANAS_ABIERTAS = CAMP.semanas.filter(w => !w.cerrada);
+const S = SEMANAS_ABIERTAS;
+/** "4 ene al 29 ene", from the first and last week on sale. */
 export const RANGO = fechaCorta(S[0].inicio) + ' al ' + fechaCorta(S[S.length - 1].fin);
 export const EDADES = 'De ' + CAMP.camp.edades.min + ' a ' + CAMP.camp.edades.max + ' años';
 export const HORARIO = CAMP.horario.dias + ', ' + CAMP.horario.inicio + ' a ' + CAMP.horario.fin;
 export const LUGAR = CAMP.lugar.nombre + ', ' + CAMP.lugar.zona;
 export const WA_LINK = CAMP.contacto.whatsapp_link + '?text=' + encodeURIComponent(CAMP.contacto.whatsapp_mensaje);
-/** Camp photo (handoff assets/fotos/hero-ciudad-carton.jpeg), as WebP in two sizes. */
-export const FOTO = { full: '/fotos/camp-ciudad-carton.webp', small: '/fotos/camp-ciudad-carton-640.webp' };
+/** Camp photo (taken at the camp, December 2026), as WebP in two sizes. */
+export const FOTO = { full: '/fotos/camp-cesped.webp', small: '/fotos/camp-cesped-640.webp' };
 /** Confirmed payment link (Onvo), or null while pending. */
 export const RESERVA_LINK = confirmed(CAMP.inscripciones.link);
 
 /** Tagline: the payoff after the last comma goes bold. */
 export function tituloPartes(t: string) { const i = t.lastIndexOf(', '); return i < 0 ? { a: '', b: t } : { a: t.slice(0, i + 1), b: t.slice(i + 2) }; }
 
-function semanasTxt(list: number[], total: number) {
-  const n = list.length;
-  if (n === total) return 'Las ' + n + ' semanas';
-  if (n === 1) return 'Semana ' + list[0];
-  if (n === 2) return 'Semanas ' + list[0] + ' y ' + list[1];
-  const contiguas = list.every((x, i) => i === 0 || x === list[i - 1] + 1);
-  return contiguas ? 'Semanas ' + list[0] + ' a ' + list[n - 1] : 'Semanas ' + list.slice(0, -1).join(', ') + ' y ' + list[n - 1];
-}
-
 /** Packages: fixed price, savings = weekly price x weeks - price. */
 export function paquetes() {
-  const p = CAMP.precios, tot = S.length;
-  return p.paquetes.map(k => {
+  const p = CAMP.precios;
+  const abierta = new Set(SEMANAS_ABIERTAS.map(w => w.n));
+  // A package that includes a closed week is not offered.
+  return p.paquetes.filter(k => k.semanas.every(n => abierta.has(n))).map(k => {
     const n = k.semanas.length, bruto = p.semana * n, total = k.precio != null ? k.precio : Math.round(bruto * (1 - (k.descuento ?? 0)));
-    return { ...k, n, total, totalTxt: crc(total), ahorroTxt: crc(bruto - total), porSemanaTxt: crc(total / n), semanasTxt: semanasTxt(k.semanas, tot) };
+    return { ...k, n, total, totalTxt: crc(total), ahorroTxt: crc(bruto - total), porSemanaTxt: crc(total / n), semanasTxt: n + (n === 1 ? ' semana' : ' semanas') };
   });
 }
 
